@@ -411,6 +411,24 @@ var searchTestcases = []struct {
 	"empty haystack with needle cws|ic", "", "abc", CompactWS | IgnoreCase, -1, 0,
 }, {
 	"empty haystack with needle cws", "", "abc", CompactWS, -1, 0,
+}, {
+	"needle longer than haystack", "ab", "abcdef", 0, -1, 0,
+}, {
+	"fw found", "xxx abc yyy", "abc", FullWord, 4, 3,
+}, {
+	"fw fail embedded in word", "abcd efg", "abc", FullWord, -1, 0,
+}, {
+	"fw+ic found", "say ABC now", "ABC", FullWord | IgnoreCase, 4, 3,
+}, {
+	// IgnoreCase only folds uppercase pattern bytes against either case input;
+	// a lowercase pattern byte must match input exactly.
+	"ic lowercase pattern does not fold", "say ABC now", "abc", IgnoreCase, -1, 0,
+}, {
+	"fw+cws found", "see  a b  here", "a b", FullWord | CompactWS, 5, 3,
+}, {
+	"ic repeated false starts before real match", "AAAB", "AAB", IgnoreCase, 1, 3,
+}, {
+	"cws multiple spaces collapse", "x  a   b y", "a b", CompactWS, 3, 5,
 }}
 
 func TestSearch(t *testing.T) {
@@ -488,6 +506,12 @@ var matchTestcases = []struct {
 }, {
 	// Pattern ending in whitespace used to panic with CompactWS.
 	"cws trailing ws in pattern", "a  ", "a ", CompactWS, 2,
+}, {
+	// A single whitespace byte in the pattern collapses a run of
+	// whitespace in input, not just at the pattern's trailing edge.
+	"cws multiple spaces collapse mid pattern", "a   b", "a b", CompactWS, 5,
+}, {
+	"ic lowercase pattern does not fold", "ABC", "abc", IgnoreCase, -1,
 }}
 
 func TestMatch(t *testing.T) {
