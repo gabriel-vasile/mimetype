@@ -64,3 +64,19 @@ func TestRFC822(t *testing.T) {
 		})
 	}
 }
+
+func TestJSONWithUTF8BOMAndReadLimit(t *testing.T) {
+	const bom = "\xEF\xBB\xBF"
+	doc := bom + `{"a":[1,2,3,4,5,6,7,8,9]}`
+	// The input was cut by the read limit, so a missing closing brace is fine.
+	cut := doc[:len(doc)-1]
+	if !JSON([]byte(cut), uint32(len(cut))) {
+		t.Errorf("truncated JSON with a UTF-8 BOM should be detected as JSON")
+	}
+	if !JSON([]byte(doc), uint32(len(doc)+1)) {
+		t.Errorf("complete JSON with a UTF-8 BOM should be detected as JSON")
+	}
+	if JSON([]byte(cut), uint32(len(cut)+1)) {
+		t.Errorf("incomplete JSON that was not cut by the read limit should not be detected as JSON")
+	}
+}
