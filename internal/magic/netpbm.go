@@ -11,21 +11,21 @@ import (
 //
 // See: https://en.wikipedia.org/wiki/Netpbm
 func NetPBM(raw []byte, _ uint32) bool {
-	return netp(raw, "P1\n", "P4\n")
+	return netp(raw, "P1", "P4")
 }
 
 // NetPGM matches a Netpbm Portable GrayMap ASCII/Binary file.
 //
 // See: https://en.wikipedia.org/wiki/Netpbm
 func NetPGM(raw []byte, _ uint32) bool {
-	return netp(raw, "P2\n", "P5\n")
+	return netp(raw, "P2", "P5")
 }
 
 // NetPPM matches a Netpbm Portable PixMap ASCII/Binary file.
 //
 // See: https://en.wikipedia.org/wiki/Netpbm
 func NetPPM(raw []byte, _ uint32) bool {
-	return netp(raw, "P3\n", "P6\n")
+	return netp(raw, "P3", "P6")
 }
 
 // NetPAM matches a Netpbm Portable Arbitrary Map file.
@@ -72,7 +72,9 @@ func NetPAM(raw []byte, _ uint32) bool {
 func netp(s scan.Bytes, prefixes ...string) bool {
 	foundPrefix := ""
 	for _, p := range prefixes {
-		if bytes.HasPrefix(s, []byte(p)) {
+		// The magic number can be followed by any whitespace, not just LF.
+		// http://netpbm.sourceforge.net/doc/ppm.html
+		if len(s) > len(p) && bytes.HasPrefix(s, []byte(p)) && scan.ByteIsWS(s[len(p)]) {
 			foundPrefix = p
 		}
 	}
