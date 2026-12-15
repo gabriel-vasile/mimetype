@@ -406,9 +406,11 @@ func jsonHelper(raw scan.Bytes, limit uint32, q string, wantToks ...int) bool {
 
 // NdJSON matches a Newline delimited JSON file. All complete lines from raw
 // must be valid JSON documents meaning they contain one of the valid JSON data
-// types.
+// types. The last line may be incomplete only if raw was cut by the read limit.
 func NdJSON(raw []byte, limit uint32) bool {
 	lCount, objOrArr := 0, 0
+	// The input can only be truncated when it filled the whole read limit.
+	truncated := limit > 0 && uint64(len(raw)) >= uint64(limit)
 
 	s := scan.Bytes(raw)
 	var l scan.Bytes
@@ -416,10 +418,12 @@ func NdJSON(raw []byte, limit uint32) bool {
 		l = s.Line()
 		parsed, inspected, firstToken, _ := json.Parse(json.QueryNone, l)
 		// Only the last line may be truncated by the read limit; for it, it is
-		// enough that the parser inspected all of it. Every other line must be a
-		// complete, valid JSON document, otherwise a single JSON document spread
-		// over multiple lines would be mistaken for NDJSON. #803
-		if len(s) == 0 {
+		// enough that the parser inspected all of it. When the whole input was
+		// provided, the last line must be complete too, unless it is only
+		// whitespace. Every other line must be a complete, valid JSON document,
+		// otherwise a single JSON document spread over multiple lines would be
+		// mistaken for NDJSON. #803
+		if len(s) == 0 && (truncated || len(bytes.TrimSpace(l)) == 0) {
 			if inspected != len(l) {
 				return false
 			}
