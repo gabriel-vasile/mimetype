@@ -143,22 +143,18 @@ func (p *parserState) consumeConst(b, cnst []byte) int {
 	return len(cnst)
 }
 
-// stringSpecial marks the bytes that need a check inside a JSON string:
+// stringSpecial reports whether c needs a check inside a JSON string:
 // the quote, the backslash and the control characters, which JSON allows
 // only when escaped.
-var stringSpecial = func() (t [256]bool) {
-	for c := 0; c < 0x20; c++ {
-		t[c] = true
-	}
-	t['"'], t['\\'] = true, true
-	return t
-}()
+func stringSpecial(c byte) bool {
+	return c < 0x20 || c == '"' || c == '\\'
+}
 
 func (p *parserState) consumeString(b []byte) (n int) {
 	for {
 		// Skip the bytes that need no check in one go.
 		i := n
-		for i < len(b) && !stringSpecial[b[i]] {
+		for i < len(b) && !stringSpecial(b[i]) {
 			i++
 		}
 		p.ib += i - n
