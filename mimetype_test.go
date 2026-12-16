@@ -175,6 +175,12 @@ a,"b`,
 		none,
 	},
 	{
+		"html with upper case charset in content",
+		`<HTML><HEAD><META HTTP-EQUIV="Content-Type" CONTENT="text/html; CHARSET=iso-8859-1">`,
+		"text/html; charset=iso-8859-1",
+		none,
+	},
+	{
 		"html with comment prefix",
 		`<!-- this comment should not affect --><html><head>`,
 		"text/html; charset=utf-8",
