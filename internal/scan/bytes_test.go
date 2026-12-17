@@ -517,12 +517,10 @@ func BenchmarkMatch(b *testing.B) {
 	if _, err := io.ReadFull(r, randData); err != io.ErrUnexpectedEOF && err != nil {
 		b.Fatal(err)
 	}
-	b.ReportAllocs()
+	// 0 and FullWord are left out: they take a few ns and only add noise.
 	for _, f := range []Flags{
-		0,
 		CompactWS,
 		IgnoreCase,
-		FullWord,
 	} {
 		b.Run(fmt.Sprintf("%d", f), func(b *testing.B) {
 			b.ReportAllocs()
