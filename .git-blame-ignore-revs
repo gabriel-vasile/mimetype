@@ -7,3 +7,6 @@
 # introduced. However, when I changed to add a new column in the table, the
 # whole git blame got poisoned for the file.
 eb497f9bc5d31c6eab2929a112051218670137ba
+
+# Removed the bench field from testcases in mimetype_test.go.
+ebdb5a5c8eb368c6d74840493fe17e3bad950e9a

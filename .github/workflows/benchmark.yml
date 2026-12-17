@@ -2,6 +2,11 @@ name: Run benchmarks
 on:
   pull_request:
     branches: [master]
+    paths:
+    - '**.go'
+    - 'go.mod'
+    - '**/testdata/**'
+    - '.github/workflows/benchmark.yml'
 
 permissions:
   contents: read
@@ -15,26 +20,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     # Base for comparison is master branch.
-    - name: Checkout code
+    - name: Checkout master
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         ref: master
+        path: prev
+        persist-credentials: false
+    - name: Checkout PR
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        path: curr
         persist-credentials: false
     - name: Install Go
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
       with:
         go-version: 'stable'
+        cache: false
     - run: |
         go install golang.org/x/perf/cmd/benchstat@v0.0.0-20260409210113-8e83ce0f7b1c
         GOBIN=$PWD go install github.com/aclements/perflock/cmd/perflock@b67f3f23152ff6883a38504154abc9ce4f20a442
         sudo install ./perflock /usr/bin/perflock
         sudo -b perflock -daemon
-    - run: perflock go test -run=none -bench=. -count=6 -benchtime=200ms -timeout=1h ./... > /tmp/prev
-    - name: Checkout code
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    # Second run of benchmarks
-    - run: perflock go test -run=none -bench=. -count=6 -benchtime=200ms -timeout=1h ./... > /tmp/curr
-
+    # Test binaries are built in their package dir because they read testdata relative to it.
+    - name: Build test binaries
+      run: |
+        for v in prev curr; do
+          (cd $v && for d in $(go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.Dir}}{{end}}' ./...); do
+            go test -c -o "$d/bench.test" "$d"
+          done)
+        done
+    # Runs alternate between master and PR so machine drift affects both equally.
+    - name: Run benchmarks
+      env:
+        GOMAXPROCS: 1
+      run: |
+        for i in $(seq 10); do
+          for v in prev curr; do
+            for t in $(find $v -name bench.test | sort); do
+              (cd "$(dirname $t)" && perflock ./bench.test -test.run='^$' -test.bench=. -test.benchtime=500ms -test.timeout=1h) >> /tmp/$v
+            done
+          done
+        done
     - run: benchstat /tmp/prev /tmp/curr

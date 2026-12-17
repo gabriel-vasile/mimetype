@@ -668,18 +668,77 @@ func TestEmptyInput(t *testing.T) {
 	SetLimit(defaultLimit)
 }
 
-func BenchmarkAllTogether(b *testing.B) {
-	r := rand.New(rand.NewSource(0))
-	// randData is used for the negative case benchmark.
-	randData := make([]byte, defaultLimit)
-	if _, err := io.ReadFull(r, randData); err != io.ErrUnexpectedEOF && err != nil {
+// benchGroups names the testcases detected together in one benchmark op.
+// Grouping makes each op take microseconds, so the results are not skewed
+// by code alignment changes like they are for single nanosecond detectors.
+var benchGroups = []struct {
+	name  string
+	cases []string
+}{{
+	"binary", []string{
+		"7z", "apng", "avi", "avif", "bmp\x30", "deb", "exe", "gif 87", "gz", "mp3",
+		"mp4 1", "pdf", "png", "psd", "so", "wav", "webm", "webp", "zst",
+	},
+}, {
+	"text", []string{
+		"csv", "html", "json", "svg no xml header", "svg xml header", "tsv",
+		"utf8 txt", "xml",
+	},
+}, {
+	"archive_office", []string{
+		"cdf-doc", "cdf-doc-cyrillic-xls-heuristic", "cdf-msi", "cdf-ppt", "docx",
+		"epub", "jar", "pptx", "tar", "xlsx", "zip",
+	},
+}}
+
+func randomData(b *testing.B) []byte {
+	b.Helper()
+	data := make([]byte, defaultLimit)
+	if _, err := rand.New(rand.NewSource(0)).Read(data); err != nil {
 		b.Fatal(err)
 	}
+	return data
+}
+
+func BenchmarkDetect(b *testing.B) {
+	byName := make(map[string][]byte, len(testcases))
+	for _, tc := range testcases {
+		byName[tc.name] = []byte(tc.data)
+	}
+	for _, g := range benchGroups {
+		datas := make([][]byte, 0, len(g.cases))
+		for _, name := range g.cases {
+			d, ok := byName[name]
+			if !ok {
+				b.Fatalf("benchmark testcase %q not found", name)
+			}
+			datas = append(datas, d)
+		}
+		b.Run(g.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				for _, d := range datas {
+					Detect(d)
+				}
+			}
+		})
+	}
+	// Random data matches no format, so it is the worst case: the whole tree is walked.
+	randData := randomData(b)
+	b.Run("random", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			Detect(randData)
+		}
+	})
+}
+
+func BenchmarkAllTogether(b *testing.B) {
+	randData := randomData(b)
 	datas := make([][]byte, 0, len(testcases))
 	for _, tc := range testcases {
 		datas = append(datas, []byte(tc.data))
 	}
-	b.ResetTimer()
 	b.ReportAllocs()
 	for b.Loop() {
 		for _, d := range datas {

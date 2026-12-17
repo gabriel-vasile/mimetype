@@ -224,8 +224,7 @@ func BenchmarkExtractFrame(b *testing.B) {
 		b.ReportAllocs()
 		data := repeatFrames(validHeader, frameSize, 4, false)
 		data = append(data, repeatFrames(validHeader, frameSize, 4, true)...)
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
+		for b.Loop() {
 			ExtractFrame(data)
 		}
 	})
@@ -237,8 +236,7 @@ func BenchmarkExtractFrame(b *testing.B) {
 		if _, err := r.Read(largeData); err != nil {
 			b.Fatal(err)
 		}
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
+		for b.Loop() {
 			ExtractFrame(largeData)
 		}
 	})

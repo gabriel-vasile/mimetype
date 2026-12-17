@@ -770,17 +770,20 @@ func BenchmarkDetect(b *testing.B) {
 		build: makeFragmentedDirCDF,
 	}}
 
+	// All cases run in one op so it is long enough to give stable results.
 	for _, secSize := range testSecSizes {
+		datas := make([][]byte, 0, len(cases))
 		for _, bc := range cases {
-			data := bc.build(secSize)
-			b.Run(fmt.Sprintf("%s/sec%d", bc.name, secSize), func(b *testing.B) {
-				b.SetBytes(int64(len(data)))
-				b.ReportAllocs()
-				for b.Loop() {
-					Detect(data)
-				}
-			})
+			datas = append(datas, bc.build(secSize))
 		}
+		b.Run(fmt.Sprintf("sec%d", secSize), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				for _, d := range datas {
+					Detect(d)
+				}
+			}
+		})
 	}
 }
 
