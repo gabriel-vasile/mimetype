@@ -144,11 +144,14 @@ func CDXXML(raw []byte, _ uint32) bool {
 
 // VCard matches a Virtual Contact File.
 func VCard(raw []byte, _ uint32) bool {
+	// Some exporters write a UTF-8 BOM before BEGIN:VCARD or BEGIN:VCALENDAR.
+	raw = bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF})
 	return ciPrefix(raw, []byte("BEGIN:VCARD\n"), []byte("BEGIN:VCARD\r\n"))
 }
 
 // ICalendar matches a iCalendar file.
 func ICalendar(raw []byte, _ uint32) bool {
+	raw = bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF})
 	return ciPrefix(raw, []byte("BEGIN:VCALENDAR\n"), []byte("BEGIN:VCALENDAR\r\n"))
 }
 
