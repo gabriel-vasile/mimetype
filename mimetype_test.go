@@ -331,6 +331,12 @@ a,"b`,
 	{"pbm", "P1\n# comment\n\n6 10", "image/x-portable-bitmap", one},
 	{"pgm", "P2\n# comment\n\n6 10", "image/x-portable-graymap", one},
 	{"ppm", "P3\n# comment\n\n6 10", "image/x-portable-pixmap", one},
+	{"pbm crlf", "P1\r\n2 2\r\n0 1\r\n1 0\r\n", "image/x-portable-bitmap", one},
+	{"pgm header on one line", "P2 2 1 255\n0 255\n", "image/x-portable-graymap", one},
+	{"pgm tab after magic", "P2\t2 1\n255\n0 255\n", "image/x-portable-graymap", one},
+	{"ppm crlf", "P3\r\n# comment\r\n2 1\r\n255\r\n255 0 0 0 255 0\r\n", "image/x-portable-pixmap", one},
+	{"ppm header on one line", "P3 2 1 255\n255 0 0 0 255 0\n", "image/x-portable-pixmap", one},
+	{"ppm no whitespace after magic", "P32 1 255\n", "text/plain; charset=utf-8", none},
 	{
 		"pam",
 		`P7
