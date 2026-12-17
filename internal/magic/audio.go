@@ -149,9 +149,10 @@ func Wav(raw []byte, limit uint32) bool {
 	return iff(raw, []byte("RIFF"), []byte("WAVE"))
 }
 
-// Aiff matches Audio Interchange File Format file.
+// Aiff matches Audio Interchange File Format file, including the AIFF-C variant.
 func Aiff(raw []byte, limit uint32) bool {
-	return iff(raw, []byte("FORM"), []byte("AIFF"))
+	return iff(raw, []byte("FORM"), []byte("AIFF")) ||
+		iff(raw, []byte("FORM"), []byte("AIFC"))
 }
 
 // Qcp matches a Qualcomm Pure Voice file.
