@@ -41,6 +41,7 @@ var testcases = []testcase{
 	{"aac 2", "\xFF\xF9", "audio/aac", none},
 	{"accdb", offset(4, "Standard ACE DB"), "application/x-msaccess", none}, // none because accdb and mdb share the same MIME
 	{"aiff", "\x46\x4F\x52\x4D\x00\x00\x00\x00\x41\x49\x46\x46\x00", "audio/aiff", one},
+	{"aiff-c", "\x46\x4F\x52\x4D\x00\x00\x00\x00\x41\x49\x46\x43\x00", "audio/aiff", one},
 	{"amf", `<?xml version="1.0"?><amf>`, "application/x-amf", one},
 	{"amr", "\x23\x21\x41\x4D\x52", "audio/amr", one},
 	{"ape", "\x4D\x41\x43\x20\x96\x0F\x00\x00\x34\x00\x00\x00\x18\x00\x00\x00\x90\xE3", "audio/ape", one},
