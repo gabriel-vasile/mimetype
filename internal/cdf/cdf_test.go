@@ -997,7 +997,6 @@ func BenchmarkDetectCrafted(b *testing.B) {
 
 	for _, bc := range cases {
 		b.Run(bc.name, func(b *testing.B) {
-			b.SetBytes(int64(len(bc.data)))
 			b.ReportAllocs()
 			for b.Loop() {
 				Detect(bc.data)
