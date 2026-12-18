@@ -128,6 +128,9 @@ func hasSFNTTable(raw []byte) bool {
 		0x766d7478, // "vmtx"
 		0x564f5247, // "VORG"
 		0x56564152, // "VVAR"
+		// FontForge adds its own timestamp table to the fonts it generates.
+		// Its tag sorts before the layout tables, so it is often the first one.
+		0x4646544d, // "FFTM"
 	}
 	ourTable := binary.BigEndian.Uint32(raw[12:16])
 	return slices.Contains(possibleTables, ourTable)
