@@ -31,6 +31,10 @@ var extractCharsetFromMetaTestCases = []struct {
 	`charset = a`, "a",
 }, {
 	`charset = a;`, "a",
+}, {
+	`text/html; CHARSET=iso-8859-1`, "iso-8859-1",
+}, {
+	`text/html; Charset="windows-1251"`, "windows-1251",
 }}
 
 func TestExtractCharsetFromMeta(t *testing.T) {
@@ -78,6 +82,8 @@ var fromHTMLTestCases = []struct {
 	`<meta http-equiv="content-type" content="a/b; charset=щ">`, "щ",
 }, {
 	`<f 1=2 /><meta b="b" charset="щ">`, "щ",
+}, {
+	`<META HTTP-EQUIV="Content-Type" CONTENT="text/html; CHARSET=iso-8859-1">`, "iso-8859-1",
 }}
 
 func TestFromHTML(t *testing.T) {
