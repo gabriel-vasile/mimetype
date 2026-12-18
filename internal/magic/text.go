@@ -373,10 +373,23 @@ func CDXJSON(raw []byte, limit uint32) bool {
 	return jsonHelper(raw, limit, json.QueryCDX, json.TokObject)
 }
 
+// skipUTF8BOM returns the length of the UTF-8 BOM at the start of raw, or 0
+// if there is none.
+func skipUTF8BOM(raw []byte) int {
+	if bytes.HasPrefix(raw, []byte{0xEF, 0xBB, 0xBF}) {
+		return 3
+	}
+	return 0
+}
+
 // jsonHelper parses raw and tries to match the q query against it. wantToks
 // ensures we're not wasting time parsing an input that would not pass anyway,
 // ex: the input is a valid JSON array, but we're looking for a JSON object.
 func jsonHelper(raw scan.Bytes, limit uint32, q string, wantToks ...int) bool {
+	// The limit applies to the input as it was read, so measure it before
+	// skipping the UTF-8 BOM that some tools write at the start of JSON files.
+	complete := limit == 0 || len(raw) < int(limit)
+	raw.Advance(skipUTF8BOM(raw))
 	firstNonWS := raw.FirstNonWS()
 
 	hasTargetTok := false
@@ -394,7 +407,7 @@ func jsonHelper(raw scan.Bytes, limit uint32, q string, wantToks ...int) bool {
 	}
 
 	// If the full file content was provided, check that the whole input was parsed.
-	if limit == 0 || lraw < int(limit) {
+	if complete {
 		return parsed == lraw
 	}
 
@@ -411,6 +424,7 @@ func NdJSON(raw []byte, limit uint32) bool {
 	lCount, objOrArr := 0, 0
 
 	s := scan.Bytes(raw)
+	s.Advance(skipUTF8BOM(s))
 	var l scan.Bytes
 	for len(s) != 0 {
 		l = s.Line()
