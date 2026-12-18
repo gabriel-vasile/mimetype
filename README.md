@@ -113,5 +113,15 @@ Code contributions must respect following rules:
  - code must be formatted using the `gofmt` tool
  - exported names must be documented
 
+### AI contributions
+You're free to use AI tools when drafting a PR, but you, the human, remain
+accountable for the contribution. Expectations from contributors:
+ - read, understand and self-review the code
+ - commit messages should be written in your own words
+ - PR descriptions should have a concise summary at the top, preferably hand-written
+ - AI tools should not be listed as co-authors
+ - fixes should clearly state why they are needed. Is format detection affected
+   for real files or is it a hypothetical issue?
+
 **Important**: By submitting a pull request, you agree to allow the project
 owner to license your work under the same license as that used by the project.
