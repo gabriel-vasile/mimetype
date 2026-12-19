@@ -408,7 +408,20 @@ ENDHDR`,
 	},
 	{"svg no xml header utf8 bom", "\xEF\xBB\xBF" + `<svg xmlns="http://www.w3.org/2000/svg"`, "image/svg+xml"},
 	{"svg xml header utf8 bom", "\xEF\xBB\xBF" + `<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg">`, "image/svg+xml"},
-
+	{
+		"svg doctype",
+		`<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">`,
+		"image/svg+xml",
+	},
+	{
+		"svg doctype with internal subset",
+		`<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1 Tiny//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11-tiny.dtd" [
+  <!ENTITY shape "<path d='M0,0 L1,1'/>">
+]>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">`,
+		"image/svg+xml",
+	},
 	{"swf", "CWS", "application/x-shockwave-flash"},
 	{"tar", fromDisk("tar.tar"), "application/x-tar"},
 	{"tcl", "#!/usr/bin/tcl", "text/x-tcl"},

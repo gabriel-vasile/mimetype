@@ -103,3 +103,29 @@ func SkipAComment(s *scan.Bytes) (skipped bool) {
 	}
 	return false
 }
+
+// SkipADoctype skips over a leading SGML/XML doctype declaration, e.g.
+// <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "...svg11.dtd">.
+// It also handles a doctype with an internal subset, e.g.
+// <!DOCTYPE svg [ <!ENTITY foo "<rect/>"> ]>,
+// whose subset may itself contain '>' characters, by skipping to the closing
+// "]>" instead of the first '>'.
+func SkipADoctype(s *scan.Bytes) (skipped bool) {
+	if s.Match([]byte("<!DOCTYPE"), scan.IgnoreCase) == -1 {
+		return false
+	}
+	iGT := bytes.IndexByte(*s, '>')
+	if iGT == -1 {
+		return false
+	}
+	end := iGT
+	if iLB := bytes.IndexByte(*s, '['); iLB != -1 && iLB < iGT {
+		i := bytes.Index((*s)[iLB:], []byte("]>"))
+		if i == -1 {
+			return false
+		}
+		end = iLB + i + 1
+	}
+	s.Advance(end + 1)
+	return true
+}

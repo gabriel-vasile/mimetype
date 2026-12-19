@@ -118,7 +118,7 @@ var (
 		alias("application/x-tcl")
 	vCard     = newMIME("text/vcard", ".vcf", magic.VCard)
 	iCalendar = newMIME("text/calendar", ".ics", magic.ICalendar)
-	svg       = newMIME("image/svg+xml", ".svg", magic.Svg)
+	svg       = newMIME("image/svg+xml", ".svg", magic.SVG)
 	rss       = newMIME("application/rss+xml", ".rss", magic.Rss).
 			alias("text/rss")
 	owl2    = newMIME("application/owl+xml", ".owl", magic.Owl2)

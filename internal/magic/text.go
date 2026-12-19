@@ -439,8 +439,8 @@ func NdJSON(raw []byte, limit uint32) bool {
 	return lCount > 1 && objOrArr > 0
 }
 
-// Svg matches a SVG file.
-func Svg(raw []byte, limit uint32) bool {
+// SVG matches a SVG file.
+func SVG(raw []byte, limit uint32) bool {
 	// Skip the UTF-8 BOM if present. XML documents are allowed to start with it.
 	raw = bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF})
 	return svgWithoutXMLDeclaration(raw) || svgWithXMLDeclaration(raw)
@@ -450,6 +450,7 @@ func Svg(raw []byte, limit uint32) bool {
 // Example:
 //
 //	<!-- xml comment ignored -->
+//	<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 //	<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 //	    <rect fill="#fff" stroke="#000" x="-70" y="-70" width="390" height="390"/>
 //	</svg>
@@ -457,7 +458,10 @@ func svgWithoutXMLDeclaration(s scan.Bytes) bool {
 	for scan.ByteIsWS(s.Peek()) {
 		s.Advance(1)
 	}
-	for mkup.SkipAComment(&s) {
+	for mkup.SkipAComment(&s) || mkup.SkipADoctype(&s) {
+		for scan.ByteIsWS(s.Peek()) {
+			s.Advance(1)
+		}
 	}
 	if !bytes.HasPrefix(s, []byte("<svg")) {
 		return false
