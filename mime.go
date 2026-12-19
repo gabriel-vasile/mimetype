@@ -108,22 +108,21 @@ func (m *MIME) match(in []byte, readLimit uint32) *MIME {
 		}
 	}
 
-	needsCharset := map[string]func([]byte) string{
-		"text/plain": charset.FromPlain,
-		"text/html":  charset.FromHTML,
-		"text/xml":   charset.FromXML,
+	cs := ""
+	csin := in[:min(len(in), 1024)]
+	switch m.mime {
+	case "text/plain":
+		cs = charset.FromPlain(csin)
+	case "text/html":
+		cs = charset.FromHTML(csin)
+	case "text/xml":
+		cs = charset.FromXML(csin)
 	}
-	charset := ""
-	if f, ok := needsCharset[m.mime]; ok {
-		// The charset comes from BOM, from HTML headers, from XML headers.
-		// Limit the number of bytes searched for to 1024.
-		charset = f(in[:min(len(in), 1024)])
-	}
-	if m == root || charset == "" {
+	if m == root || cs == "" {
 		return m
 	}
 
-	return m.cloneHierarchy(charset)
+	return m.cloneHierarchy(cs)
 }
 
 // flatten transforms an hierarchy of MIMEs into a slice of MIMEs.
