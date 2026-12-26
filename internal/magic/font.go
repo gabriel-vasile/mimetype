@@ -137,12 +137,16 @@ func hasSFNTTable(raw []byte) bool {
 }
 
 // Eot matches an Embedded OpenType font file.
+// https://www.w3.org/submissions/EOT/
 func Eot(raw []byte, limit uint32) bool {
-	return len(raw) > 35 &&
-		bytes.Equal(raw[34:36], []byte{0x4C, 0x50}) &&
-		(bytes.Equal(raw[8:11], []byte{0x02, 0x00, 0x01}) ||
-			bytes.Equal(raw[8:11], []byte{0x01, 0x00, 0x00}) ||
-			bytes.Equal(raw[8:11], []byte{0x02, 0x00, 0x02}))
+	if len(raw) < 36 || !bytes.Equal(raw[34:36], []byte{0x4C, 0x50}) {
+		return false
+	}
+	switch binary.LittleEndian.Uint32(raw[8:12]) {
+	case 0x00010000, 0x00020001, 0x00020002:
+		return true
+	}
+	return false
 }
 
 // Ttc matches a TrueType Collection font file.
