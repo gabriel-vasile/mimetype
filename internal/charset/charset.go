@@ -96,6 +96,17 @@ func latin(content []byte) string {
 	hasControlBytes := false
 	for _, b := range content {
 		t := textChars[b]
+		if t == X {
+			// Bytes in 0x80-0x9F are printable punctuation in
+			// windows-1252, except 0x81, 0x8D, 0x8F, 0x90 and 0x9D
+			// which are undefined there.
+			switch b {
+			case 0x81, 0x8D, 0x8F, 0x90, 0x9D:
+				return ""
+			}
+			hasControlBytes = true
+			continue
+		}
 		if t != T && t != I {
 			return ""
 		}
