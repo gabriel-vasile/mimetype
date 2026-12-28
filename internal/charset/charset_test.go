@@ -168,6 +168,13 @@ func TestFromPlain(t *testing.T) {
 	}{
 		{[]byte{0xe6, 0xf8, 0xe5, 0x85, 0x85}, "windows-1252"},
 		{[]byte{0xe6, 0xf8, 0xe5}, "iso-8859-1"},
+		// Smart quotes and the euro sign only exist in windows-1252,
+		// not in iso-8859-1 where 0x80-0x9f are C1 controls.
+		{[]byte("\x93hello\x94"), "windows-1252"},
+		{[]byte("\x80"), "windows-1252"},
+		{[]byte("caf\xe9 \x93x\x94"), "windows-1252"},
+		// 0x81 is undefined in windows-1252.
+		{[]byte("\x81"), ""},
 		{[]byte("æøå"), "utf-8"},
 		{[]byte{}, ""},
 	}
