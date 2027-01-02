@@ -185,10 +185,11 @@ func fromHTML(s scan.Bytes) string {
 			continue
 		}
 		s = s[lmeta:]
-		c := s.Pop()
-		if c == 0 || (!scan.ByteIsWS(c) && c != '/') {
-			return ""
+		c := s.Peek()
+		if !scan.ByteIsWS(c) && c != '/' {
+			continue
 		}
+		s.Advance(1)
 		attrList := make(map[string]bool)
 		gotPragma := false
 		needPragma := dontKnow
@@ -214,21 +215,23 @@ func fromHTML(s scan.Bytes) string {
 			attrList[aName] = true
 			switch aName {
 			case "http-equiv":
-				if scan.Bytes(aValB).Match([]byte("CONTENT-TYPE"), scan.IgnoreCase) != -1 {
+				if scan.Bytes(aValB).Match([]byte("CONTENT-TYPE"), scan.IgnoreCase) == len(aValB) {
 					gotPragma = true
 				}
 			case "content":
-				charset = string(extractCharsetFromMeta(scan.Bytes(aValB)))
-				if len(charset) != 0 {
-					needPragma = doNeedPragma
+				if needPragma == dontKnow {
+					if cs := extractCharsetFromMeta(scan.Bytes(aValB)); len(cs) != 0 {
+						charset = string(cs)
+						needPragma = doNeedPragma
+					}
 				}
 			case "charset":
-				charset = string(aValB)
+				charset = string(bytes.TrimSpace(aValB))
 				needPragma = doNotNeedPragma
 			}
 		}
 
-		if needPragma == dontKnow || needPragma == doNeedPragma && !gotPragma {
+		if charset == "" || needPragma == dontKnow || (needPragma == doNeedPragma && !gotPragma) {
 			continue
 		}
 
