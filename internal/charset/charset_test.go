@@ -84,6 +84,44 @@ var fromHTMLTestCases = []struct {
 	`<f 1=2 /><meta b="b" charset="щ">`, "щ",
 }, {
 	`<META HTTP-EQUIV="Content-Type" CONTENT="text/html; CHARSET=iso-8859-1">`, "iso-8859-1",
+}, {
+	`<metadata></metadata><meta charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<title>HTML <meta> element</title><meta charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<meta<meta charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<meta charset="iso-8859-1" content="text/html">`, "iso-8859-1",
+}, {
+	`<meta charset="iso-8859-1" content="text/html; charset=windows-1252">`, "iso-8859-1",
+}, {
+	`<meta content="text/html; charset=windows-1252" charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<meta charset=""><meta charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<meta charset="   "><meta charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<meta charset=" iso-8859-1 ">`, "iso-8859-1",
+}, {
+	`<meta charset="" http-equiv="content-type" content="text/html; charset=iso-8859-1"><meta charset="utf-8">`, "utf-8",
+}, {
+	`<meta charset="   " http-equiv="content-type" content="text/html; charset=iso-8859-1"><meta charset="utf-8">`, "utf-8",
+}, {
+	`<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" charset=""><meta charset="utf-8">`, "utf-8",
+}, {
+	`<meta/charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	`<meta/><meta charset="iso-8859-1">`, "iso-8859-1",
+}, {
+	"<meta\tcharset=\"iso-8859-1\">", "iso-8859-1",
+}, {
+	"<meta\ncharset=\"iso-8859-1\">", "iso-8859-1",
+}, {
+	"<meta\x0ccharset=\"iso-8859-1\">", "iso-8859-1",
+}, {
+	"<meta\rcharset=\"iso-8859-1\">", "iso-8859-1",
+}, {
+	`<meta http-equiv="content-type-options" content="text/html; charset=iso-8859-1">`, "",
 }}
 
 func TestFromHTML(t *testing.T) {

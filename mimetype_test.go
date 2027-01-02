@@ -177,6 +177,16 @@ a,"b`,
 		"text/html; charset=iso-8859-1",
 	},
 	{
+		"html with metadata tag before meta charset",
+		`<html><head><metadata></metadata><meta charset="iso-8859-1"></head></html>`,
+		"text/html; charset=iso-8859-1",
+	},
+	{
+		"html with charset and content attributes on meta",
+		`<html><head><meta charset="iso-8859-1" content="text/html"></head></html>`,
+		"text/html; charset=iso-8859-1",
+	},
+	{
 		"html with comment prefix",
 		`<!-- this comment should not affect --><html><head>`,
 		"text/html; charset=utf-8",
